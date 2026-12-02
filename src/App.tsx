@@ -42,18 +42,18 @@ function App() {
 
         <nav className="main-nav" aria-label="Navegação principal">
           {navigation.map(({ label, icon: Icon, active }) => (
-            <button className={`nav-item ${active ? 'active' : ''}`} type="button" key={label}>
+            <button className={`nav-item ${active ? 'active' : ''}`} type="button" key={label} disabled={!active}>
               <Icon size={20} />
               <span>{label}</span>
             </button>
           ))}
         </nav>
 
-        <button className="profile-button" type="button">
+        <button className="profile-button" type="button" disabled>
           <div className="profile-avatar"><UserRound size={18} /></div>
           <div>
             <strong>Meu perfil</strong>
-            <small>Professor</small>
+            <small>Autenticação ainda não configurada</small>
           </div>
         </button>
       </aside>
@@ -62,21 +62,23 @@ function App() {
 
       <main className="main-content">
         <header className="topbar">
-          <button className="menu-button" type="button" aria-label="Abrir menu" onClick={() => setMenuOpen(true)}>
+          <button className="menu-button" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
           <div className="search-box">
-            <Search size={19} />
+            <Search size={19} aria-hidden="true" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Pesquisar simulações ou conteúdos"
               aria-label="Pesquisar simulações ou conteúdos"
+              disabled
+              title="A pesquisa será habilitada quando o catálogo estiver implementado."
             />
           </div>
 
-          <button className="new-plan-button" type="button">
+          <button className="new-plan-button" type="button" disabled title="O módulo de planejamentos ainda não está implementado.">
             <Plus size={18} />
             <span>Novo planejamento</span>
           </button>
@@ -119,7 +121,7 @@ function App() {
             </div>
             <div className="subject-grid">
               {subjects.map(({ name, count, icon: Icon, tone }) => (
-                <button className="subject-card" type="button" key={name}>
+                <button className="subject-card" type="button" key={name} disabled>
                   <div className={`subject-icon ${tone}`}><Icon size={28} /></div>
                   <div>
                     <strong>{name}</strong>
@@ -135,7 +137,7 @@ function App() {
             <article className="panel">
               <div className="panel-heading">
                 <h2>Últimos acessos</h2>
-                <button type="button">Ver catálogo</button>
+                <button type="button" disabled>Ver catálogo</button>
               </div>
               <div className="empty-state">
                 <Atom size={30} />
@@ -146,7 +148,7 @@ function App() {
             <article className="panel">
               <div className="panel-heading">
                 <h2>Planejamentos recentes</h2>
-                <button type="button">Ver todos</button>
+                <button type="button" disabled>Ver todos</button>
               </div>
               <div className="empty-state">
                 <BookOpen size={30} />
