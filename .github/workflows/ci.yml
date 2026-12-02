@@ -1,0 +1,34 @@
+name: Etapa 2 - validação
+
+on:
+  push:
+    branches:
+      - feature/etapa-2-base-react-vite
+  pull_request:
+    branches:
+      - feature/etapa-2-base-react-vite
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Instalar, compilar e analisar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Compilar aplicação
+        run: npm run build
+
+      - name: Executar lint
+        run: npm run lint
