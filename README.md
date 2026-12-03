@@ -1,8 +1,8 @@
 # Meu Laboratório
 
-Interface inicial responsiva do projeto educacional **Meu Laboratório**, criada com React, TypeScript e Vite.
+Aplicação educacional responsiva construída com React, TypeScript e Vite.
 
-## Executar localmente
+## Desenvolvimento
 
 ```bash
 npm install
@@ -16,16 +16,24 @@ npm run build
 npm run lint
 ```
 
-O GitHub Actions executa automaticamente os três comandos (`npm install`, `npm run build` e `npm run lint`) em pushes para `main` e branches `feature/**`, e em pull requests direcionados a `main`. O resultado aparece na aba **Actions** do GitHub.
+O GitHub Actions executa instalação, build e lint em pushes para `main` e branches `feature/**`, e em pull requests direcionados a `main`.
 
-## Estado atual
+## Supabase
 
-- Interface inicial responsiva implementada.
-- Painel inicial com estados vazios, sem apresentar dados fictícios como reais.
-- O menu lateral em telas estreitas pode ser aberto e fechado.
-- Controles de catálogo, pesquisa, perfil e planejamento estão desabilitados intencionalmente porque os módulos ainda não foram implementados.
-- Supabase, autenticação, banco de dados e persistência ainda não foram configurados.
+O cliente JavaScript do Supabase está preparado em `src/lib/supabase.ts`.
+
+1. Copie `.env.example` para `.env.local`.
+2. Preencha `VITE_SUPABASE_URL` com a URL do projeto.
+3. Preencha `VITE_SUPABASE_ANON_KEY` com a chave pública anon/publishable.
+4. Reinicie o servidor Vite após alterar as variáveis.
+
+Sem as duas variáveis, o cliente permanece indisponível (`null`) e a interface pode continuar sendo desenvolvida sem conexão.
+
+A migração inicial do banco está em `supabase/migrations/20261203010000_initial_schema.sql`. Ela foi aplicada manualmente no projeto Supabase criado para este ambiente; a confirmação de execução e as verificações do painel foram feitas durante a configuração.
 
 ## Segurança
 
-Não adicione chaves secretas, `service_role`, senhas ou tokens neste repositório. O frontend poderá usar apenas a chave pública `anon` fornecida pelo projeto Supabase.
+- A chave anon/publishable é pública e pode ser usada no frontend, desde que as políticas RLS estejam corretas.
+- Nunca exponha `service_role`, senha do banco ou tokens secretos.
+- Não desative RLS para fazer a aplicação funcionar.
+- Mantenha os dados pessoais isolados pelas políticas do banco.
