@@ -165,13 +165,10 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<Session | null>(null)
-  const [checkingSession, setCheckingSession] = useState(true)
+  const [checkingSession, setCheckingSession] = useState(Boolean(supabase))
 
   useEffect(() => {
-    if (!supabase) {
-      setCheckingSession(false)
-      return
-    }
+    if (!supabase) return
 
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
