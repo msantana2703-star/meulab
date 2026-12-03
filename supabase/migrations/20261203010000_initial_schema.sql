@@ -60,7 +60,7 @@ create table if not exists public.simulations (
   updated_at timestamptz not null default now(),
   unique (id, user_id),
   foreign key (source_id, user_id)
-    references public.sources (id, user_id) on delete set null
+    references public.sources (id, user_id) on delete set null (source_id)
 );
 
 create table if not exists public.simulation_subjects (
@@ -109,7 +109,7 @@ create table if not exists public.lesson_plans (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (simulation_id, user_id)
-    references public.simulations (id, user_id) on delete set null
+    references public.simulations (id, user_id) on delete set null (simulation_id)
 );
 
 create index if not exists idx_sources_user_id on public.sources (user_id);
