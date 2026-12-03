@@ -34,10 +34,10 @@ const subjects = [
   { name: 'Química', count: 'Explorar recursos', icon: FlaskConical, tone: 'orange' },
 ]
 
-type AuthMode = 'login' | 'signup' | 'recovery'
+type AuthMode = 'login' | 'signup' | 'recovery' | 'update'
 
-function AuthScreen() {
-  const [mode, setMode] = useState<AuthMode>('login')
+function AuthScreen({ initialMode = 'login' }: { initialMode?: AuthMode }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -81,6 +81,12 @@ function AuthScreen() {
         })
         if (authError) throw authError
         setMessage('Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.')
+      } else if (mode === 'update') {
+        const { error: authError } = await supabase.auth.updateUser({ password })
+        if (authError) throw authError
+        setMessage('Senha atualizada. Você já pode entrar com a nova senha.')
+        setPassword('')
+        setMode('login')
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
         if (authError) throw authError
@@ -93,12 +99,14 @@ function AuthScreen() {
     }
   }
 
-  const title = mode === 'signup' ? 'Criar sua conta' : mode === 'recovery' ? 'Recuperar senha' : 'Acesse sua conta'
+  const title = mode === 'signup' ? 'Criar sua conta' : mode === 'recovery' ? 'Recuperar senha' : mode === 'update' ? 'Definir nova senha' : 'Acesse sua conta'
   const description = mode === 'signup'
     ? 'Crie seu acesso pessoal ao Meu Laboratório.'
     : mode === 'recovery'
       ? 'Informe seu e-mail para receber o link de recuperação.'
-      : 'Entre para organizar seus recursos e planejamentos.'
+      : mode === 'update'
+        ? 'Escolha uma nova senha para sua conta.'
+        : 'Entre para organizar seus recursos e planejamentos.'
 
   return (
     <main className="auth-page">
@@ -153,7 +161,7 @@ function AuthScreen() {
             </>
           )}
           {mode === 'signup' && <p>Já tem uma conta? <button type="button" onClick={() => changeMode('login')}>Fazer login</button></p>}
-          {mode === 'recovery' && <p><button type="button" onClick={() => changeMode('login')}>Voltar para o login</button></p>}
+          {(mode === 'recovery' || mode === 'update') && <p><button type="button" onClick={() => changeMode('login')}>Voltar para o login</button></p>}
         </div>
       </section>
       <p className="auth-footnote">Seus dados ficam associados à sua conta.</p>
@@ -166,6 +174,7 @@ function App() {
   const [search, setSearch] = useState('')
   const [session, setSession] = useState<Session | null>(null)
   const [checkingSession, setCheckingSession] = useState(Boolean(supabase))
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -175,8 +184,9 @@ function App() {
       setCheckingSession(false)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
+      setPasswordRecovery(event === 'PASSWORD_RECOVERY')
       setCheckingSession(false)
     })
 
@@ -191,6 +201,7 @@ function App() {
     return <main className="auth-page"><div className="auth-loading">Carregando sua sessão...</div></main>
   }
 
+  if (passwordRecovery) return <AuthScreen initialMode="update" />
   if (!session) return <AuthScreen />
 
   return (
